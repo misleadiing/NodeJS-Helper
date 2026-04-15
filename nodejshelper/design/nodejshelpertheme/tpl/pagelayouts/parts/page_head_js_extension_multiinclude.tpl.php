@@ -5,16 +5,29 @@
     strpos($_SERVER['HTTP_USER_AGENT'],'MSIE 7.0') === false
 ) : ?>
     <script>
+        <?php
+            $lhcNodeInstanceId = 0;
+            if (erLhcoreClassModule::getExtensionInstance('erLhcoreClassExtensionNodejshelper')->getSettingVariable('automated_hosting')) {
+                $lhcNodeInstance = erLhcoreClassInstance::getInstance();
+                if (!is_object($lhcNodeInstance)) {
+                    erLhcoreClassInstance::setupInstance(ezcDbInstance::get());
+                    $lhcNodeInstance = erLhcoreClassInstance::getInstance();
+                }
+                if (is_object($lhcNodeInstance) && isset($lhcNodeInstance->id)) {
+                    $lhcNodeInstanceId = (int)$lhcNodeInstance->id;
+                }
+            }
+        ?>
         lh.nodejsHelperOptions = {
             'hostname':'<?php echo erLhcoreClassModule::getExtensionInstance('erLhcoreClassExtensionNodejshelper')->getSettingVariable('hostname')?>',
             'path':'<?php echo erLhcoreClassModule::getExtensionInstance('erLhcoreClassExtensionNodejshelper')->getSettingVariable('path')?>',
             'port':'<?php echo erLhcoreClassModule::getExtensionInstance('erLhcoreClassExtensionNodejshelper')->getSettingVariable('port')?>',
             'secure':'<?php echo erLhcoreClassModule::getExtensionInstance('erLhcoreClassExtensionNodejshelper')->getSettingVariable('secure')?>',
             'track_visitors':<?php echo erLhcoreClassModule::getExtensionInstance('erLhcoreClassExtensionNodejshelper')->getSettingVariable('track_visitors')?>,
-            'instance_id':<?php if (erLhcoreClassModule::getExtensionInstance('erLhcoreClassExtensionNodejshelper')->getSettingVariable('automated_hosting')) : ?><?php echo erLhcoreClassInstance::getInstance()->id?><?php else : ?>0<?php endif; ?>
+            'instance_id':<?php echo $lhcNodeInstanceId; ?>
         };
         confLH.defaut_chat_message_sinterval = confLH.chat_message_sinterval;
-        <?php if (erLhcoreClassSystem::instance()->SiteAccess == 'site_admin' && erLhcoreClassUser::instance()->isLogged()) :
+        <?php if (in_array(erLhcoreClassSystem::instance()->SiteAccess, array('site_admin', 'opspanel'), true) && erLhcoreClassUser::instance()->isLogged()) :
         $currentUser = erLhcoreClassUser::instance();
         $userData = $currentUser->getUserData(true); ?>
         lh.nodejsHelperOptions.typer_ending_txt = <?php echo json_encode(htmlspecialchars_decode(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/chat','is typing now...')));?>;
