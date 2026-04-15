@@ -1,7 +1,8 @@
 setTimeout(function() {
+    var runtimeHostname = (lh.nodejsHelperOptions.instance_id > 0 && window.location && window.location.hostname) ? window.location.hostname : lh.nodejsHelperOptions.hostname;
 
     var socketOptions = {
-        hostname: lh.nodejsHelperOptions.hostname,
+        hostname: runtimeHostname,
         path: lh.nodejsHelperOptions.path,
         autoReconnectOptions: {initialDelay: 5000, randomness: 5000}
     }
