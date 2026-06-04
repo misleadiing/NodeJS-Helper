@@ -14,7 +14,7 @@
             'instance_id':<?php if (erLhcoreClassModule::getExtensionInstance('erLhcoreClassExtensionNodejshelper')->getSettingVariable('automated_hosting')) : ?><?php echo erLhcoreClassInstance::getInstance()->id?><?php else : ?>0<?php endif; ?>
         };
         confLH.defaut_chat_message_sinterval = confLH.chat_message_sinterval;
-        <?php if (erLhcoreClassSystem::instance()->SiteAccess == 'site_admin' && erLhcoreClassUser::instance()->isLogged()) :
+        <?php if (in_array(erLhcoreClassSystem::instance()->SiteAccess, array('site_admin', 'opspanel'), true) && erLhcoreClassUser::instance()->isLogged()) :
         $currentUser = erLhcoreClassUser::instance();
         $userData = $currentUser->getUserData(true); ?>
         lh.nodejsHelperOptions.typer_ending_txt = <?php echo json_encode(htmlspecialchars_decode(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/chat','is typing now...')));?>;
